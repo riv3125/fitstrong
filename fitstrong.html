@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fit &amp; Strong">
+<meta name="theme-color" content="#ffffff">
+<title>Fit &amp; Strong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f7f9;
+  --bg2: #ffffff;
+  --bg3: #f0f0f4;
+  --bg4: #e4e4ea;
+  --card: #ffffff;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.13);
+  --text: #1a1a2e;
+  --text2: #5a5878;
+  --text3: #9896b0;
+  --accent: #6355e0;
+  --accent2: #5548cc;
+  --accent-bg: rgba(99,85,224,0.08);
+  --accent-border: rgba(99,85,224,0.22);
+  --green: #1a9e6a;
+  --green-bg: rgba(26,158,106,0.08);
+  --amber: #c47d0a;
+  --amber-bg: rgba(196,125,10,0.09);
+  --red: #d94f4f;
+  --red-bg: rgba(217,79,79,0.08);
+  --blue: #2b7fc4;
+  --blue-bg: rgba(43,127,196,0.09);
+  --font-display: 'DM Serif Display', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-body);}
+input[type=date]{color-scheme:light!important;}
+body{display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;}
+
+/* ── HEADER ── */
+.header{
+  padding: calc(var(--safe-top) + 8px) 20px 0;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink:0;
+  z-index:10;
+  box-shadow: 0 1px 0 var(--border);
+}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.app-title{font-family:var(--font-display);font-size:26px;color:var(--text);letter-spacing:-0.5px;}
+.app-title span{color:var(--accent2);}
+.streak-badge{background:var(--amber-bg);border:1px solid rgba(245,166,35,0.25);color:var(--amber);font-size:12px;font-weight:500;padding:5px 11px;border-radius:20px;white-space:nowrap;}
+.date-bar{display:flex;align-items:center;gap:8px;padding-bottom:12px;}
+.date-bar label{font-size:12px;color:var(--text3);white-space:nowrap;}
+.date-bar input[type=date]{
+  flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;
+  color:var(--text);font-family:var(--font-body);font-size:13px;padding:7px 10px;
+  -webkit-appearance:none;outline:none;
+  color-scheme:dark;
+}
+.today-btn{padding:7px 12px;border-radius:10px;border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;font-family:var(--font-body);cursor:pointer;white-space:nowrap;}
+.override-row{display:flex;gap:6px;padding-bottom:12px;}
+.override-row span{font-size:11px;color:var(--text3);align-self:center;white-space:nowrap;}
+.or-btn{flex:1;padding:6px 0;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text3);font-size:12px;font-family:var(--font-body);cursor:pointer;transition:all .2s;}
+.or-btn.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent2);font-weight:500;}
+
+/* ── SCROLL AREA ── */
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.screen{display:none;padding:16px 16px calc(16px + var(--safe-bottom));animation:fadeIn .2s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.05);}
+.card-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px;}
+.section-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px;}
+
+/* ── ENCOURAGE ── */
+.encourage{background:linear-gradient(135deg,rgba(99,85,224,0.07),rgba(43,127,196,0.05));border:1px solid var(--accent-border);border-radius:16px;padding:14px 16px;margin-bottom:14px;}
+.encourage p{font-family:var(--font-display);font-style:italic;font-size:15px;color:var(--accent2);line-height:1.6;}
+.day-badge{display:inline-flex;align-items:center;gap:6px;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent2);font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;margin-bottom:12px;}
+
+/* ── EXERCISE ROWS ── */
+.ex-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.ex-row:last-child{border-bottom:none;padding-bottom:0;}
+.ex-check{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.ex-check.done{background:var(--green);border-color:var(--green);}
+.ex-info{flex:1;min-width:0;}
+.ex-name{font-size:14px;font-weight:500;color:var(--text);transition:all .2s;}
+.ex-name.done{text-decoration:line-through;opacity:.45;}
+.ex-sets{font-size:12px;color:var(--text2);margin-top:1px;}
+.tip-btn{font-size:11px;color:var(--accent2);border:1px solid var(--accent-border);border-radius:6px;padding:4px 9px;background:transparent;cursor:pointer;white-space:nowrap;font-family:var(--font-body);}
+.progress-wrap{margin-top:14px;}
+.progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px;}
+.progress-track{background:var(--bg4);border-radius:6px;height:6px;overflow:hidden;}
+.progress-fill{height:6px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--blue));transition:width .5s cubic-bezier(.4,0,.2,1);}
+.progress-track{background:var(--bg3);border-radius:6px;height:6px;overflow:hidden;}
+
+/* ── HIP NOTE ── */
+.hip-note{background:var(--red-bg);border:1px solid rgba(245,101,101,0.2);border-radius:10px;padding:9px 12px;font-size:12px;color:#fc8181;margin-bottom:12px;line-height:1.5;}
+
+/* ── NUTRITION ROWS ── */
+.n-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.n-row:last-child{border-bottom:none;}
+.n-lbl{color:var(--text2);}
+.n-val{font-weight:500;color:var(--text);text-align:right;max-width:56%;font-size:12px;}
+.macro-bar{display:flex;height:8px;border-radius:6px;overflow:hidden;margin:10px 0 8px;gap:2px;}
+.mb-p{background:var(--accent);border-radius:6px 0 0 6px;}
+.mb-c{background:var(--amber);}
+.mb-f{background:var(--green);border-radius:0 6px 6px 0;}
+.macro-lbls{display:flex;gap:12px;flex-wrap:wrap;}
+.m-lbl{font-size:11px;display:flex;align-items:center;gap:5px;color:var(--text2);}
+.m-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+
+/* ── STAT GRID ── */
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px;}
+.stat-box{background:var(--bg3);border-radius:12px;padding:12px;}
+.stat-lbl{font-size:11px;color:var(--text3);margin-bottom:4px;}
+.stat-num{font-size:22px;font-weight:600;color:var(--text);}
+.stat-unit{font-size:11px;color:var(--text3);font-weight:400;}
+
+/* ── SUPPLEMENT ITEMS ── */
+.supp-item{padding:12px 0;border-bottom:1px solid var(--border);}
+.supp-item:last-child{border-bottom:none;}
+.supp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.supp-name{font-size:14px;font-weight:500;color:var(--text);}
+.supp-dose{font-size:11px;color:var(--accent2);margin-top:2px;font-weight:500;}
+.supp-type{font-size:11px;color:var(--amber);margin-top:2px;font-weight:500;}
+.expand-btn{background:none;border:1px solid var(--border2);border-radius:6px;color:var(--text3);font-size:16px;cursor:pointer;width:26px;height:26px;display:flex;align-items:center;justify-content:center;flex-shrink:0;line-height:1;}
+.supp-body{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.6;display:none;background:var(--bg3);border-radius:8px;padding:10px 12px;}
+.supp-body.open{display:block;}
+
+/* ── TIP / WARN BOXES ── */
+.tip-box{background:var(--green-bg);border:1px solid rgba(62,207,142,0.2);border-radius:10px;padding:10px 12px;font-size:13px;color:#68d391;line-height:1.55;margin-bottom:12px;}
+.warn-box{background:var(--amber-bg);border:1px solid rgba(245,166,35,0.2);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--amber);line-height:1.55;margin-bottom:12px;}
+.danger-box{background:var(--red-bg);border:1px solid rgba(245,101,101,0.2);border-radius:10px;padding:10px 12px;font-size:13px;color:#fc8181;line-height:1.55;margin-bottom:12px;}
+
+/* ── CARDIO CARDS ── */
+.cardio-item{background:var(--bg3);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+.cardio-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.c-tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;margin-bottom:6px;}
+.tag-best{background:var(--green-bg);color:var(--green);}
+.tag-good{background:var(--blue-bg);color:var(--blue);}
+.tag-avoid{background:var(--red-bg);color:var(--red);}
+.cardio-desc{font-size:12px;color:var(--text2);line-height:1.55;}
+
+/* ── WEEK ROWS ── */
+.week-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);}
+.week-row:last-child{border-bottom:none;}
+.week-lbl{min-width:56px;font-size:12px;font-weight:600;color:var(--accent2);padding-top:1px;flex-shrink:0;}
+.week-desc{font-size:13px;color:var(--text2);line-height:1.5;}
+
+/* ── DAY TABS ── */
+.day-tabs{display:flex;gap:6px;margin-bottom:14px;}
+.d-tab{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--border);font-size:13px;font-weight:500;cursor:pointer;background:transparent;color:var(--text3);text-align:center;font-family:var(--font-body);transition:all .2s;}
+.d-tab.active{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent2);}
+
+/* ── REST DAY ── */
+.rest-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 20px;text-align:center;margin-bottom:12px;}
+.rest-icon{width:52px;height:52px;margin:0 auto 12px;background:var(--bg4);border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.rest-title{font-family:var(--font-display);font-size:20px;color:var(--text);margin-bottom:8px;}
+.rest-desc{font-size:13px;color:var(--text2);line-height:1.6;}
+
+/* ── WEIGHT HISTORY ── */
+.w-history{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;}
+.w-dot{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:38px;}
+.w-bar-wrap{width:14px;height:56px;background:var(--bg4);border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;}
+.w-bar{width:14px;background:linear-gradient(180deg,var(--accent),var(--blue));border-radius:4px;transition:height .4s;}
+.w-val{font-size:10px;color:var(--text2);font-weight:500;}
+.w-date{font-size:10px;color:var(--text3);}
+
+/* ── INPUTS ── */
+.inp-row{display:flex;gap:8px;margin-bottom:12px;align-items:center;}
+.inp-row input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:14px;padding:9px 12px;outline:none;}
+.inp-row input::placeholder{color:var(--text3);}
+.log-btn{padding:9px 16px;border-radius:10px;background:var(--accent-bg);border:1px solid var(--accent-border);color:var(--accent2);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:var(--font-body);}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  display:flex;
+  background:var(--bg2);
+  border-top:1px solid var(--border);
+  padding: 6px 0 calc(6px + var(--safe-bottom));
+  flex-shrink:0;
+  z-index:10;
+  box-shadow: 0 -1px 0 var(--border);
+}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;font-size:10px;color:var(--text3);padding:6px 0;font-family:var(--font-body);transition:color .2s;}
+.nav-btn.active{color:var(--accent2);}
+.nav-icon{width:24px;height:24px;display:flex;align-items:center;justify-content:center;}
+
+/* ── SHEET OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;}
+.sheet{background:var(--bg2);border-radius:22px 22px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-width:430px;border-top:1px solid var(--border);box-shadow:0 -4px 24px rgba(0,0,0,0.1);}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;}
+.sheet h3{font-family:var(--font-display);font-size:18px;color:var(--text);margin-bottom:6px;}
+.sheet-note{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:8px;}
+.sheet-tip{background:var(--bg3);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--accent2);line-height:1.55;margin-bottom:12px;}
+.sheet-close{width:100%;padding:12px;border-radius:12px;background:var(--bg4);border:none;color:var(--text);font-size:14px;font-family:var(--font-body);font-weight:500;cursor:pointer;margin-top:4px;}
+
+/* ── STAIR LOG ── */
+.stair-history{font-size:12px;color:var(--text2);margin-top:8px;line-height:1.7;}
+.stair-improving{color:var(--green);}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">Fit &amp; <span>Strong</span></div>
+      <div id="date-display" style="font-size:12px;color:var(--text3);margin-top:2px;"></div>
+    </div>
+    <div class="streak-badge" id="streak-badge">0 day streak</div>
+  </div>
+  <div class="date-bar">
+    <label>Date</label>
+    <input type="date" id="date-picker" oninput="onDateChange(this.value)" />
+    <button class="today-btn" onclick="setToday()">Today</button>
+  </div>
+  <div class="override-row">
+    <span>Override:</span>
+    <button class="or-btn" onclick="overrideDay(0,this)">Day 1</button>
+    <button class="or-btn" onclick="overrideDay(1,this)">Day 2</button>
+    <button class="or-btn" onclick="overrideDay(2,this)">Day 3</button>
+    <button class="or-btn" onclick="overrideDay(3,this)">Rest</button>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll-area">
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="encourage"><p id="quote-text"></p></div>
+    <div class="day-badge" id="today-label">Loading...</div>
+    <div id="home-main"></div>
+
+    <div class="card">
+      <div class="card-title">Supplement schedule</div>
+      <div class="n-row"><span class="n-lbl">Morning with food</span><span class="n-val">Berberine 500mg · D3/K2 · Creatine 5g</span></div>
+      <div class="n-row"><span class="n-lbl">45 min pre-workout</span><span class="n-val">Collagen 15g + Vit C 500mg</span></div>
+      <div class="n-row"><span class="n-lbl">With meals / craving</span><span class="n-val">Gymisil 400mg · Berberine 500mg</span></div>
+      <div class="n-row"><span class="n-lbl">Before bed</span><span class="n-val">Magnesium glycinate 400mg</span></div>
+    </div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div class="screen" id="s-workout">
+    <div class="day-tabs">
+      <button class="d-tab active" onclick="switchDay(0,this)">Day 1</button>
+      <button class="d-tab" onclick="switchDay(1,this)">Day 2</button>
+      <button class="d-tab" onclick="switchDay(2,this)">Day 3</button>
+    </div>
+    <div id="workout-content"></div>
+  </div>
+
+  <!-- CARDIO -->
+  <div class="screen" id="s-cardio">
+    <div class="card">
+      <div class="card-title">VO2 rebuild — week by week</div>
+      <div class="tip-box">Your goal: make stairs and inclines stop winding you. The elliptical mimics stair climbing with zero hip impact — it's your primary tool.</div>
+      <div class="week-row"><div class="week-lbl">Wk 1–2</div><div class="week-desc">15–20 min elliptical or bike. Effort 5–6/10 — short sentences okay. 3×/week on non-lift days.</div></div>
+      <div class="week-row"><div class="week-lbl">Wk 3–4</div><div class="week-desc">20–25 min with informal intervals: 2 min moderate / 2 min easy. Notice recovery shortening — that's VO2 improving.</div></div>
+      <div class="week-row"><div class="week-lbl">Wk 5–6</div><div class="week-desc">25–30 min. Intervals: 4 min moderate / 1 min easy. Start testing real stairs and compare to week 1.</div></div>
+      <div class="week-row"><div class="week-lbl">Month 2+</div><div class="week-desc">30–35 min, 3–4×/week. Introduce low-resistance stairclimber if hip allows. One easy recovery walk per week.</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Equipment guide</div>
+      <div class="cardio-item">
+        <div class="cardio-name">Elliptical trainer</div>
+        <div class="c-tag tag-best">Best choice</div>
+        <div class="cardio-desc">Mimics stair climbing and incline walking — exactly what's winding you — with zero hip impact. Start at low resistance. Available at virtually every hotel gym. This is your primary machine.</div>
+      </div>
+      <div class="cardio-item">
+        <div class="cardio-name">Stationary / recumbent bike</div>
+        <div class="c-tag tag-best">Excellent</div>
+        <div class="cardio-desc">Near-zero hip compression. Great on days when the hip feels off. High cadence (80–90 rpm) at lower resistance builds aerobic capacity without joint stress.</div>
+      </div>
+      <div class="cardio-item">
+        <div class="cardio-name">Brisk walking (flat)</div>
+        <div class="c-tag tag-good">Good</div>
+        <div class="cardio-desc">Airport walking counts. Flat surface only for now. Heart-rate elevating pace. Avoid hills until the hip is stronger.</div>
+      </div>
+      <div class="cardio-item">
+        <div class="cardio-name">Swimming / pool walking</div>
+        <div class="c-tag tag-good">Great if available</div>
+        <div class="cardio-desc">Elite-level cardio rehab — zero joint compression. 20 min of pool walking equals 30 min elliptical for cardiovascular adaptation.</div>
+      </div>
+      <div class="cardio-item">
+        <div class="cardio-name">Rowing machine</div>
+        <div class="c-tag tag-good">Good with caution</div>
+        <div class="cardio-desc">Strong aerobic builder. Watch hip flexion at the catch — if it pinches the right hip, skip for now. Excellent once the hip is stronger.</div>
+      </div>
+      <div class="cardio-item">
+        <div class="cardio-name">Treadmill incline / stairclimber</div>
+        <div class="c-tag tag-avoid">Avoid for now</div>
+        <div class="cardio-desc">Both compress the hip joint under load. Reintroduce after 6+ weeks of elliptical base building and hip strengthening.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Stair test — your real-world benchmark</div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px;">Every 2 weeks: walk up 2 flights at normal pace, rate your effort 1–10. Track the number dropping — that's proof your VO2 is rebuilding.</p>
+      <div class="inp-row">
+        <input type="number" id="stair-input" min="1" max="10" placeholder="Effort 1–10" />
+        <button class="log-btn" onclick="logStair()">Log</button>
+      </div>
+      <div class="stair-history" id="stair-history">No tests logged yet.</div>
+    </div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div class="screen" id="s-nutrition">
+    <div class="card">
+      <div class="card-title">Daily targets</div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-lbl">Protein</div><div class="stat-num">130 <span class="stat-unit">g</span></div></div>
+        <div class="stat-box"><div class="stat-lbl">Carbs</div><div class="stat-num">145 <span class="stat-unit">g</span></div></div>
+        <div class="stat-box"><div class="stat-lbl">Fat</div><div class="stat-num">55 <span class="stat-unit">g</span></div></div>
+        <div class="stat-box"><div class="stat-lbl">Calories</div><div class="stat-num">1,750 <span class="stat-unit">kcal</span></div></div>
+      </div>
+      <div class="macro-bar">
+        <div class="mb-p" style="width:40%"></div>
+        <div class="mb-c" style="width:35%"></div>
+        <div class="mb-f" style="width:25%"></div>
+      </div>
+      <div class="macro-lbls">
+        <span class="m-lbl"><span class="m-dot" style="background:var(--accent)"></span>Protein 40%</span>
+        <span class="m-lbl"><span class="m-dot" style="background:var(--amber)"></span>Carbs 35%</span>
+        <span class="m-lbl"><span class="m-dot" style="background:var(--green)"></span>Fat 25%</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Sample meal plan</div>
+      <div class="n-row"><span class="n-lbl">Breakfast</span><span class="n-val">3 eggs + Greek yogurt + berries</span></div>
+      <div class="n-row"><span class="n-lbl">Lunch</span><span class="n-val">Chicken salad, chickpeas, avocado</span></div>
+      <div class="n-row"><span class="n-lbl">Pre/post workout</span><span class="n-val">Whey 30g + banana</span></div>
+      <div class="n-row"><span class="n-lbl">Dinner</span><span class="n-val">Salmon + roasted veg + sweet potato</span></div>
+      <div class="n-row"><span class="n-lbl">Evening</span><span class="n-val">Cottage cheese + cinnamon</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Craving control protocol</div>
+      <div class="tip-box">When a craving hits: Gymisil 400mg + full glass of water. Wait 20 min. Sweet receptors block and the craving fades.</div>
+      <div class="n-row"><span class="n-lbl">Never eat carbs alone</span><span class="n-val">Always pair with protein or fat</span></div>
+      <div class="n-row"><span class="n-lbl">Breakfast protein</span><span class="n-val">30+ g within 30 min of waking</span></div>
+      <div class="n-row"><span class="n-lbl">Evening walk</span><span class="n-val">10–15 min after dinner</span></div>
+      <div class="n-row"><span class="n-lbl">L-glutamine</span><span class="n-val">5g in water when craving hits</span></div>
+      <div class="n-row"><span class="n-lbl">Chromium picolinate</span><span class="n-val">200 mcg with meals</span></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="screen" id="s-progress">
+    <div class="card">
+      <div class="card-title">Body weight log</div>
+      <div class="inp-row">
+        <input type="number" id="weight-input" placeholder="Weight (lb)" step="0.1" />
+        <button class="log-btn" onclick="logWeight()">Log</button>
+      </div>
+      <div class="w-history" id="weight-history"><span style="font-size:12px;color:var(--text3);">No entries yet</span></div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-lbl">Workouts done</div><div class="stat-num" id="stat-workouts">0</div></div>
+      <div class="stat-box"><div class="stat-lbl">Streak</div><div class="stat-num" id="stat-streak">0 <span class="stat-unit">days</span></div></div>
+      <div class="stat-box"><div class="stat-lbl">Program day</div><div class="stat-num" id="stat-pgday">1</div></div>
+      <div class="stat-box"><div class="stat-lbl">Start date</div><div class="stat-num" style="font-size:15px;" id="stat-start">—</div></div>
+    </div>
+  </div>
+
+  <!-- SUPPLEMENTS -->
+  <div class="screen" id="s-supps">
+    <div class="danger-box">Discuss all supplements and peptides with your physician before starting, especially berberine if you take any medications.</div>
+    <div class="card">
+      <div class="card-title">Daily supplements</div>
+      <div id="supp-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Peptides — physician supervised</div>
+      <div id="peptide-list"></div>
+    </div>
+  </div>
+
+</div><!-- end scroll -->
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="showScreen('home',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M3 10.5L11 3L19 10.5V19H14.5V14.5H7.5V19H3V10.5Z" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span>Home</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('workout',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <rect x="1" y="9.5" width="3.5" height="3" rx="1" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="17.5" y="9.5" width="3.5" height="3" rx="1" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="4.5" y1="11" x2="8" y2="11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="14" y1="11" x2="17.5" y2="11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="8" y="7" width="6" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <span>Workout</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('cardio',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M2 11 Q5.5 4 9 11 Q12.5 18 16 11 Q19.5 4 22 11" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span>Cardio</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('nutrition',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M11 2C7.5 2 5 5.5 5 9C5 12 7 14 7 16H15C15 14 17 12 17 9C17 5.5 14.5 2 11 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        <line x1="7" y1="19" x2="15" y2="19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <span>Nutrition</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('progress',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <polyline points="2,16 7,10 12,13 19,5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <line x1="2" y1="19" x2="20" y2="19" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".4"/>
+      </svg>
+    </div>
+    <span>Progress</span>
+  </button>
+  <button class="nav-btn" onclick="showScreen('supps',this)">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <ellipse cx="11" cy="11" rx="5" ry="8" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="6" y1="11" x2="16" y2="11" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <span>Supps</span>
+  </button>
+</nav>
+
+<!-- DETAIL SHEET -->
+<div class="overlay" id="detail-overlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <h3 id="sheet-title"></h3>
+    <p class="sheet-note" id="sheet-note"></p>
+    <div class="sheet-tip" id="sheet-tip"></div>
+    <button class="sheet-close" onclick="closeSheet()">Done</button>
+  </div>
+</div>
+
+<script>
+const DAYS=[
+  {name:"Day 1 — Upper push + core",focus:"Mon / Tue · aim 35–40 min",exercises:[
+    {name:"Seated DB shoulder press",sets:"3 × 12–15",note:"Seated = zero hip load. Progress 2.5 lb every 2 weeks.",tip:"Keep elbows at 90° at the bottom. Press to just short of lockout — keeps tension on the shoulder the whole time."},
+    {name:"Incline DB chest press",sets:"3 × 10–12",note:"45° bench, feet flat. Control the lowering phase.",tip:"3 sec lowering phase. Feel the chest stretch at the bottom of the movement."},
+    {name:"DB lateral raises",sets:"3 × 15",note:"Standing. 2 sec up / 3 sec down. Light weight.",tip:"Slight forward lean and bend in elbows. Raise to shoulder height only — higher stresses the AC joint."},
+    {name:"Tricep overhead extension",sets:"3 × 12",note:"Seated, both hands on one DB.",tip:"Keep elbows pointing forward, not flaring out. Full stretch at the bottom."},
+    {name:"Dead bug (core)",sets:"3 × 10 each side",note:"On your back. Opposite arm and leg extend slowly.",tip:"Press lower back INTO the floor throughout. Exhale as you extend. This is hip-safe and very effective."},
+    {name:"Seated hammer curls",sets:"2 × 12",note:"Alternating arms, slow and controlled.",tip:"Neutral grip (thumb up). Targets the brachialis for a thicker arm appearance."}
+  ]},
+  {name:"Day 2 — Lower body + glutes",focus:"Wed / Thu · aim 30–36 min",exercises:[
+    {name:"Goblet squat or leg extension",sets:"3 × 15",note:"Goblet: wide stance, pain-free depth only. Otherwise: seated leg extension machine.",tip:"Goblet squat: hold DB vertically at chest, sit back and down. Keep heels flat on the floor."},
+    {name:"DB stiff-leg deadlift",sets:"3 × 12",note:"Listen carefully to right hip. Skip if any pinching.",tip:"Hinge at the hip, not the waist. Soft bend in knees. Stop when you feel hamstring tension — don't round the back."},
+    {name:"Glute bridge with DB",sets:"3 × 15–20",note:"Lying on back, DB on hips. Bilateral movement — hip safe.",tip:"Drive through heels, squeeze glutes hard at the top for 2 sec. Hip extensors protect the joint over time."},
+    {name:"Standing calf raises",sets:"3 × 20",note:"Hold a DB in each hand, rise on both feet.",tip:"Full range of motion — drop heel below platform if available. Slow lowering builds calf definition."},
+    {name:"Plank hold",sets:"3 × 20–30 sec",note:"Elbows under shoulders. Neutral spine.",tip:"Think 'long spine' not 'tuck hips.' Breathe normally — don't hold your breath throughout."}
+  ]},
+  {name:"Day 3 — Upper pull + full body",focus:"Fri / Sat · aim 35–40 min",exercises:[
+    {name:"DB bent-over row",sets:"3 × 12 each side",note:"One arm, knee on bench. Neutral spine throughout.",tip:"Pull elbow back past your hip, not out to the side. Squeeze the lat hard at the top."},
+    {name:"DB Romanian deadlift",sets:"3 × 10–12",note:"Light weight. Skip if right hip pinches — sub seated row.",tip:"Hip hinge, soft knees. Keep bar path close. Stop when you feel hamstring tension."},
+    {name:"Seated DB bicep curl",sets:"3 × 12",note:"Supinate (rotate palm up) at the top. 3 sec lowering.",tip:"Elbows pinned to your sides. Full extension at the bottom — don't shortcut the range."},
+    {name:"DB chest fly",sets:"3 × 12–15",note:"Light weight. Big arc, feel the chest stretch.",tip:"Arms like hugging a tree — maintain a slight bend in the elbows throughout the movement."},
+    {name:"DB farmer carry",sets:"3 × 30 steps",note:"Heavy-ish DBs. Walk tall, shoulders packed back.",tip:"Best bang-for-buck exercise: grip, traps, core, and posture all in one. Walk slowly and deliberately."}
+  ]}
+];
+
+const SUPPS=[
+  {name:"Berberine HCl",dose:"500 mg, 2–3× daily with meals",desc:"Activates AMPK — your metabolic master switch. Lowers blood glucose, improves insulin sensitivity, and directly reduces sweet and carb cravings by stabilizing post-meal blood sugar spikes. Often called 'nature's metformin.' Start with 500mg once daily for 1 week, then increase to avoid GI upset."},
+  {name:"Gymnema sylvestre (Gymisil)",dose:"400–600 mg, 20 min before meals or cravings",desc:"Gymnemic acids temporarily block sweet taste receptors on the tongue and block sugar absorption in the gut. Makes sweet things taste flat — breaking the sensory reward loop that drives cravings. Effect lasts 60–90 min. Take it before any meal where you know you'll face temptation."},
+  {name:"Creatine monohydrate",dose:"5 g daily — timing doesn't matter, just be consistent",desc:"Non-negotiable for anyone over 55 who lifts. Supports strength, muscle retention, energy output, and has strong evidence for cognitive function and bone density in older adults. Expect 1–2 lb water retention in muscle (this means it's working). Most researched supplement in existence."},
+  {name:"Vitamin D3 + K2",dose:"3,000–5,000 IU D3 + 100 mcg K2-MK7, with a fatty meal",desc:"Frequent flyer + indoor lifestyle = almost certainly deficient. Low D3 suppresses muscle protein synthesis, tanks testosterone, impairs immunity, and worsens insulin resistance. K2 ensures calcium goes to bones, not arteries. Get levels tested — optimal is 60–80 ng/mL."},
+  {name:"Magnesium glycinate",dose:"300–400 mg before bed",desc:"Critical for sleep quality, muscle recovery, insulin sensitivity, and cortisol regulation. Most people eating a Western diet are deficient. Glycinate form is gentle on the gut and crosses the blood-brain barrier well. Better sleep = better body composition — full stop."},
+  {name:"Collagen peptides + Vit C",dose:"10–15g collagen + 500mg Vit C, 30–45 min pre-workout",desc:"With a right hip issue, connective tissue support is essential. Collagen synthesized in tendons peaks 60 min after ingestion — timing before training is the evidence-based approach. Vitamin C is required as a co-factor. This is protective infrastructure for your hip."}
+];
+
+const PEPTIDES=[
+  {name:"AOD-9604",type:"Fat loss — visceral & subcutaneous",desc:"A modified fragment of human growth hormone (hGH 176–191) designed specifically for fat metabolism. Activates lipolysis (fat burning) without raising IGF-1 or causing insulin resistance — the main concern with full hGH. Studies show direct reduction of visceral fat. Typical protocol: 300 mcg subcutaneous injection, fasted, before cardio."},
+  {name:"CJC-1295 + Ipamorelin",type:"Body recomposition / GH pulse",desc:"Gold standard stack for body recomposition over 50. CJC-1295 (GHRH analogue) + Ipamorelin (GHRP) create a synergistic natural-pattern GH pulse. Benefits: increased lean muscle, decreased visceral fat, improved sleep quality, faster recovery. Protocol: 100 mcg each, subcutaneous, 30–45 min before bed on an empty stomach. Run 5 days on, 2 off."},
+  {name:"BPC-157",type:"Hip healing + connective tissue repair",desc:"Body Protection Compound — exceptional healing peptide. Promotes new blood vessel formation, accelerates tendon and ligament repair, reduces joint inflammation. Given your right hip pain, this may be the most important peptide on the list. Typical protocol: 250–500 mcg once or twice daily. Can be injected near the injury site. Remarkable safety profile."},
+  {name:"Semaglutide / Tirzepatide",type:"GLP-1 — visceral fat + appetite control",desc:"FDA-approved peptide hormones (Ozempic/Mounjaro). Most robust clinical evidence for visceral fat reduction of any compound available. At low micro-doses they dramatically reduce food cravings including sweets, regulate blood glucose, and target visceral fat specifically. Requires a prescription and physician monitoring."}
+];
+
+const QUOTES=[
+  "You're back and that's everything. Let's build something real today.",
+  "Muscle memory is real — your body remembers every rep you've ever done.",
+  "You don't need to lift heavy to build. You need to lift consistently.",
+  "62 is not a limitation. It's a filter that keeps out the uncommitted.",
+  "Every rep today is a deposit into your future self.",
+  "Progress over perfection. Show up, move well, eat right. Repeat.",
+  "The athletes who last aren't the ones who never rest — they're the ones who always come back."
+];
+
+let S={currentDayOverride:null,checked:{},weights:[],stairLog:[],streak:0,workoutsTotal:0,startDate:null,lastWorkoutDate:null};
+try{const d=localStorage.getItem('fitstrong_v3');if(d)S={...S,...JSON.parse(d)};}catch(e){}
+
+function save(){try{localStorage.setItem('fitstrong_v3',JSON.stringify(S));}catch(e){}}
+
+function tomorrow(){const d=new Date();d.setDate(d.getDate()+1);return d;}
+function toStr(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fromStr(s){return new Date(s+'T12:00:00');}
+
+let selDate='';
+
+function getDayIdx(dateStr){
+  if(S.currentDayOverride!==null)return S.currentDayOverride;
+  if(!S.startDate)return 0;
+  const diff=Math.round((fromStr(dateStr)-fromStr(S.startDate))/(86400000));
+  if(diff<0)return -1;
+  return diff%4;
+}
+
+function init(){
+  if(!S.startDate){S.startDate=toStr(tomorrow());save();}
+  selDate=toStr(tomorrow());
+  document.getElementById('date-picker').value=selDate;
+  renderSupps();
+  updateAll();
+}
+
+function updateAll(){
+  const d=fromStr(selDate);
+  document.getElementById('date-display').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+  document.getElementById('quote-text').textContent=QUOTES[d.getDate()%QUOTES.length];
+  const idx=getDayIdx(selDate);
+  const orBtns=document.querySelectorAll('.or-btn');
+  orBtns.forEach((b,i)=>b.classList.toggle('active',S.currentDayOverride!==null?i===S.currentDayOverride:i===idx));
+  if(idx===3||idx===-1){
+    document.getElementById('today-label').textContent='Today: Rest day / Active recovery';
+    renderRestDay();
+  } else if(idx>=0){
+    document.getElementById('today-label').textContent='Today: '+DAYS[idx].name;
+    renderHomeWorkout(idx);
+  }
+  updateStats();
+  renderWeightHistory();
+  renderStairHistory();
+}
+
+function renderHomeWorkout(idx){
+  const day=DAYS[idx];
+  const key='d'+idx+'_'+selDate;
+  if(!S.checked[key])S.checked[key]={};
+  let html=`<div class="card"><div class="card-title">Today's workout</div>
+  <div class="hip-note">Hip reminder: seated and bilateral movements only. No single-leg right-side loading. Skip or sub any painful exercise.</div>`;
+  day.exercises.forEach((ex,i)=>{
+    const done=!!S.checked[key][i];
+    html+=`<div class="ex-row">
+      <div class="ex-check ${done?'done':''}" onclick="toggleEx('${key}',${i},${idx})">
+        ${done?`<svg width="13" height="13" viewBox="0 0 13 13" fill="none"><polyline points="2,6.5 5.5,10 11,3" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`:''}
+      </div>
+      <div class="ex-info">
+        <div class="ex-name ${done?'done':''}">${ex.name}</div>
+        <div class="ex-sets">${ex.sets}</div>
+      </div>
+      <button class="tip-btn" onclick="openSheet(${idx},${i})">tip</button>
+    </div>`;
+  });
+  const total=day.exercises.length;
+  const doneCount=Object.values(S.checked[key]).filter(Boolean).length;
+  const pct=Math.round((doneCount/total)*100);
+  html+=`<div class="progress-wrap">
+    <div class="progress-meta"><span>Progress</span><span>${doneCount} / ${total} done</span></div>
+    <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+  </div></div>`;
+  document.getElementById('home-main').innerHTML=html;
+}
+
+function renderRestDay(){
+  document.getElementById('home-main').innerHTML=`
+  <div class="rest-card">
+    <div class="rest-icon">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+        <circle cx="13" cy="13" r="11" stroke="var(--text3)" stroke-width="1.5"/>
+        <path d="M8 13 Q13 7 18 13 Q13 19 8 13Z" fill="none" stroke="var(--text2)" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="rest-title">Rest day</div>
+    <div class="rest-desc">Recovery is training. Today: light movement, stretch, hydrate well. Optional: 20 min easy elliptical or bike at 4–5/10 effort.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Active recovery options</div>
+    <div class="n-row"><span class="n-lbl">Easy elliptical</span><span class="n-val">20 min, 4–5/10 effort</span></div>
+    <div class="n-row"><span class="n-lbl">Flat walk</span><span class="n-val">20–30 min any pace</span></div>
+    <div class="n-row"><span class="n-lbl">Hip mobility</span><span class="n-val">10 min gentle stretching</span></div>
+    <div class="n-row"><span class="n-lbl">Pool walk</span><span class="n-val">20 min if available</span></div>
+  </div>`;
+}
+
+function toggleEx(key,idx,dayIdx){
+  if(!S.checked[key])S.checked[key]={};
+  S.checked[key][idx]=!S.checked[key][idx];
+  const total=DAYS[dayIdx].exercises.length;
+  const doneCount=Object.values(S.checked[key]).filter(Boolean).length;
+  if(doneCount===total&&S.lastWorkoutDate!==selDate){
+    S.workoutsTotal++;
+    if(S.lastWorkoutDate){
+      const prev=fromStr(S.lastWorkoutDate);
+      const cur=fromStr(selDate);
+      const diff=Math.round((cur-prev)/86400000);
+      S.streak=diff<=2?S.streak+1:1;
+    } else {S.streak=1;}
+    S.lastWorkoutDate=selDate;
+  }
+  save();
+  renderHomeWorkout(dayIdx);
+  updateStats();
+}
+
+function renderWorkoutDay(idx){
+  const day=DAYS[idx];
+  let html=`<div class="card"><div style="margin-bottom:10px;">
+    <div style="font-family:var(--font-display);font-size:17px;color:var(--text);">${day.name}</div>
+    <div style="font-size:12px;color:var(--text3);margin-top:3px;">${day.focus}</div>
+  </div>
+  <div class="hip-note">Hip reminder: bilateral and seated only. Skip or sub any painful movement.</div>`;
+  day.exercises.forEach((ex,i)=>{
+    html+=`<div class="ex-row">
+      <div class="ex-info">
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-sets">${ex.sets}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px;">${ex.note}</div>
+      </div>
+      <button class="tip-btn" onclick="openSheet(${idx},${i})">tip</button>
+    </div>`;
+  });
+  html+=`</div><div class="tip-box">Rest 60–75 sec between sets. Add 2.5–5 lb every 2 weeks on your strongest lifts — consistent small increases build real muscle over months.</div>`;
+  document.getElementById('workout-content').innerHTML=html;
+}
+
+function switchDay(idx,btn){
+  document.querySelectorAll('.d-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderWorkoutDay(idx);
+}
+
+function overrideDay(idx,btn){
+  S.currentDayOverride=(S.currentDayOverride===idx)?null:idx;
+  save();
+  updateAll();
+  showScreen('home',document.querySelector('.nav-btn'));
+}
+
+function onDateChange(val){
+  selDate=val;
+  S.currentDayOverride=null;
+  save();
+  updateAll();
+}
+
+function setToday(){
+  selDate=toStr(new Date());
+  document.getElementById('date-picker').value=selDate;
+  S.currentDayOverride=null;
+  save();
+  updateAll();
+}
+
+function renderSupps(){
+  document.getElementById('supp-list').innerHTML=SUPPS.map((s,i)=>`
+    <div class="supp-item">
+      <div class="supp-top">
+        <div><div class="supp-name">${s.name}</div><div class="supp-dose">${s.dose}</div></div>
+        <button class="expand-btn" onclick="toggleSupp('s',${i},this)">+</button>
+      </div>
+      <div class="supp-body" id="s-body-${i}">${s.desc}</div>
+    </div>`).join('');
+  document.getElementById('peptide-list').innerHTML=PEPTIDES.map((p,i)=>`
+    <div class="supp-item">
+      <div class="supp-top">
+        <div><div class="supp-name">${p.name}</div><div class="supp-type">${p.type}</div></div>
+        <button class="expand-btn" onclick="toggleSupp('p',${i},this)">+</button>
+      </div>
+      <div class="supp-body" id="p-body-${i}">${p.desc}</div>
+    </div>`).join('');
+}
+
+function toggleSupp(prefix,i,btn){
+  const b=document.getElementById(prefix+'-body-'+i);
+  b.classList.toggle('open');
+  btn.textContent=b.classList.contains('open')?'−':'+';
+}
+
+function logWeight(){
+  const v=parseFloat(document.getElementById('weight-input').value);
+  if(isNaN(v)||v<80||v>300)return;
+  const d=fromStr(selDate);
+  S.weights.push({v,d:d.toLocaleDateString('en-US',{month:'numeric',day:'numeric'})});
+  if(S.weights.length>12)S.weights=S.weights.slice(-12);
+  save();
+  document.getElementById('weight-input').value='';
+  renderWeightHistory();
+}
+
+function renderWeightHistory(){
+  const c=document.getElementById('weight-history');
+  if(!S.weights||!S.weights.length){c.innerHTML='<span style="font-size:12px;color:var(--text3);">No entries yet</span>';return;}
+  const vals=S.weights.map(w=>w.v);
+  const min=Math.min(...vals)-2,max=Math.max(...vals)+2;
+  c.innerHTML=S.weights.map(w=>{
+    const h=Math.max(8,Math.round(((w.v-min)/(max-min))*48)+8);
+    return `<div class="w-dot"><div class="w-bar-wrap"><div class="w-bar" style="height:${h}px"></div></div><div class="w-val">${w.v}</div><div class="w-date">${w.d}</div></div>`;
+  }).join('');
+}
+
+function logStair(){
+  const v=parseInt(document.getElementById('stair-input').value);
+  if(isNaN(v)||v<1||v>10)return;
+  const d=fromStr(selDate);
+  if(!S.stairLog)S.stairLog=[];
+  S.stairLog.push({v,d:d.toLocaleDateString('en-US',{month:'numeric',day:'numeric'})});
+  if(S.stairLog.length>8)S.stairLog=S.stairLog.slice(-8);
+  save();
+  document.getElementById('stair-input').value='';
+  renderStairHistory();
+}
+
+function renderStairHistory(){
+  const c=document.getElementById('stair-history');
+  if(!S.stairLog||!S.stairLog.length){c.innerHTML='No tests logged yet.';return;}
+  const entries=S.stairLog.map(e=>`${e.d}: <strong>${e.v}/10</strong>`).join(' → ');
+  const improving=S.stairLog.length>1&&S.stairLog[S.stairLog.length-1].v<S.stairLog[0].v;
+  c.innerHTML=`${entries}${improving?' <span class="stair-improving">— Getting easier! Keep going.</span>':''}`;
+}
+
+function updateStats(){
+  document.getElementById('stat-workouts').textContent=S.workoutsTotal||0;
+  document.getElementById('stat-streak').innerHTML=(S.streak||0)+' <span class="stat-unit">days</span>';
+  document.getElementById('streak-badge').textContent=(S.streak||0)+' day streak';
+  if(S.startDate){
+    const start=fromStr(S.startDate);
+    const cur=fromStr(selDate);
+    const diff=Math.max(1,Math.round((cur-start)/86400000)+1);
+    document.getElementById('stat-pgday').textContent=diff;
+    document.getElementById('stat-start').textContent=start.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  }
+}
+
+function openSheet(dayIdx,exIdx){
+  const ex=DAYS[dayIdx].exercises[exIdx];
+  document.getElementById('sheet-title').textContent=ex.name;
+  document.getElementById('sheet-note').textContent=ex.note;
+  document.getElementById('sheet-tip').textContent='Form tip: '+ex.tip;
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeSheet(){document.getElementById('detail-overlay').classList.remove('open');}
+
+function showScreen(name,btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('s-'+name).classList.add('active');
+  btn.classList.add('active');
+  document.querySelector('.scroll-area').scrollTo(0,0);
+  if(name==='workout')renderWorkoutDay(0);
+}
+
+document.getElementById('detail-overlay').addEventListener('click',function(e){
+  if(e.target===this)closeSheet();
+});
+
+init();
+</script>
+</body>
+</html>
